@@ -32,7 +32,7 @@ class ZmqinferenceService(REPMixin, REQMixin, SimpleService):
 
     def __post_init__(self) -> None:
         """Initialize detector and image fetcher"""
-        self.detector: ObjectDetector = ObjectDetector(self.config)
+        self.detector: ObjectDetector = ObjectDetector()
         self.image_fetcher: ImageFetcher = ImageFetcher(self.config)
         self._model_loaded = False
 
@@ -50,7 +50,14 @@ class ZmqinferenceService(REPMixin, REQMixin, SimpleService):
         """Called once by the run method before wating for exitcode to be set"""
         # Load the model during setup
         if not self._model_loaded:
-            await self.detector.load_model()
+            model_config = self.config.get("model", {})
+            await self.detector.load_model(
+                model_path=model_config.get("model_path", "models/yolov8n.onnx"),
+                device=model_config.get("device", "cpu"),
+                confidence_threshold=model_config.get("confidence_threshold", 0.5),
+                iou_threshold=model_config.get("iou_threshold", 0.45),
+                input_size=model_config.get("input_size", [640, 640]),
+            )
             self._model_loaded = True
         # Remember to let SimpleServices own setup work too.
         await super().setup()

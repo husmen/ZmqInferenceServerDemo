@@ -7,9 +7,10 @@ pub_sockets = ["ipc:///tmp/zmqinference_pub.sock", "tcp://*:54528"]
 rep_sockets = ["ipc:///tmp/zmqinference_rep.sock", "tcp://*:54529"]
 
 [model]
-model_path = "models/detector.onnx"
-confidence_threshold = 0.5
-max_detections = 100
+model_path = "models/yolov8n.onnx"
+confidence_threshold = 0.25
+iou_threshold = 0.45
+input_size = [640, 640]
 device = "cpu"
 
 [image_download]
