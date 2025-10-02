@@ -10,7 +10,7 @@ ZmqInference
 
 !!!! FIXME: Check pyroject.toml: repo pointer, license, authors etc !!!!
 
-My "brilliant" desc
+ZeroMQ Inference Server Demo
 
 Docker
 ------

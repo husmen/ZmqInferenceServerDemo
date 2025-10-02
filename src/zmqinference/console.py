@@ -1,18 +1,17 @@
 """CLI entrypoints for ZmqInference"""
 
-from typing import Any
 import asyncio
-import sys
 import logging
+import sys
 from pathlib import Path
+from typing import Any
 
 import click
-
 from datastreamcorelib.logging import init_logging
-from zmqinference.defaultconfig import DEFAULT_CONFIG_STR
-from zmqinference import __version__
-from zmqinference.service import ZmqinferenceService
 
+from zmqinference import __version__
+from zmqinference.defaultconfig import DEFAULT_CONFIG_STR
+from zmqinference.service import ZmqinferenceService
 
 LOGGER = logging.getLogger(__name__)
 
@@ -40,7 +39,7 @@ def dump_default_config(ctx: Any, param: Any, value: bool) -> None:  # pylint: d
 )
 @click.argument("configfile", type=click.Path(exists=True))
 def zmqinference_cli(configfile: Path, loglevel: int, verbose: int) -> None:
-    """My "brilliant" desc"""
+    """ZeroMQ Inference Server Demo"""
     if verbose == 1:
         loglevel = 20
     if verbose >= 2:

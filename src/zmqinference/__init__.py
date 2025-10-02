@@ -1,3 +1,3 @@
-"""My "brilliant" desc"""
+"""ZeroMQ Inference Server Demo"""
 
 __version__ = "0.1.0"  # NOTE Use `bump2version patch` to bump versions correctly

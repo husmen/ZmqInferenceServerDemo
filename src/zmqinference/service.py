@@ -1,17 +1,21 @@
 """Main classes for ZmqInference"""
 
 from __future__ import annotations
+
 import asyncio
-from typing import cast, Union, Any
-from dataclasses import dataclass
 import logging
+import time
+from dataclasses import dataclass
+from typing import Any, Dict, List, Union, cast
 
-
-from datastreamcorelib.pubsub import PubSubMessage, Subscription
 from datastreamcorelib.datamessage import PubSubDataMessage
 from datastreamcorelib.imagemessage import PubSubImageMessage
-from datastreamservicelib.service import SimpleService
+from datastreamcorelib.pubsub import PubSubMessage, Subscription
 from datastreamservicelib.reqrep import REPMixin, REQMixin
+from datastreamservicelib.service import SimpleService
+
+from .detector import ObjectDetector
+from .image_fetcher import ImageFetcher
 
 LOGGER = logging.getLogger(__name__)
 
@@ -26,6 +30,12 @@ LOGGER = logging.getLogger(__name__)
 class ZmqinferenceService(REPMixin, REQMixin, SimpleService):
     """Main class for ZmqInference"""
 
+    def __post_init__(self) -> None:
+        """Initialize detector and image fetcher"""
+        self.detector: ObjectDetector = ObjectDetector(self.config)
+        self.image_fetcher: ImageFetcher = ImageFetcher(self.config)
+        self._model_loaded = False
+
     # FIXME: This is here for completeness sake, if you do not need it remove it
     async def teardown(self) -> None:
         """Called once by the run method before exiting"""
@@ -38,10 +48,50 @@ class ZmqinferenceService(REPMixin, REQMixin, SimpleService):
     #        Generally you want to use *reload* below for setup type things
     async def setup(self) -> None:
         """Called once by the run method before wating for exitcode to be set"""
-        # do something or remove this whole method
-        await asyncio.sleep(0.001)
+        # Load the model during setup
+        if not self._model_loaded:
+            await self.detector.load_model()
+            self._model_loaded = True
         # Remember to let SimpleServices own setup work too.
         await super().setup()
+
+    async def detect_from_urls(self, urls: List[str]) -> Dict[str, Any]:
+        """REP endpoint: accepts list of URLs, returns detection results"""
+        start_time = time.time()
+
+        # Fetch images
+        images = await self.image_fetcher.fetch_images_batch(urls)
+
+        # Run detection on successfully fetched images
+        results: Dict[str, Any] = {}
+        successful = 0
+        failed = 0
+
+        for url, image in zip(urls, images):
+            if image is not None:
+                detections = await self.detector.detect(image)
+                results[url] = {
+                    "success": True,
+                    "detections": [
+                        {"class": det.class_name, "confidence": det.confidence, "bbox": det.bbox} for det in detections
+                    ],
+                }
+                successful += 1
+            else:
+                results[url] = {"success": False, "error": "Failed to fetch image"}
+                failed += 1
+
+        processing_time_ms = (time.time() - start_time) * 1000
+
+        return {
+            "results": results,
+            "metadata": {
+                "total_urls": len(urls),
+                "successful": successful,
+                "failed": failed,
+                "processing_time_ms": round(processing_time_ms, 2),
+            },
+        }
 
     async def echo(self, *args: Any) -> Any:
         """return the args, this method is magically found by REPMixin and used to construct the REPly"""

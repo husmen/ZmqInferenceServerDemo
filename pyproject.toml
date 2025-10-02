@@ -3,10 +3,9 @@ name = "zmqinference"
 version = "0.1.0"
 description = "My \"brilliant\" desc"
 authors = [{name="Houssem Menhour", email="husmen93@gmail.com" }]
-# FIXME: Doublecheck these values
-#homepage = "https://gitlab.com/advian-oss/ZmqInferenceServerDemo/"
-#repository = "https://gitlab.com/advian-oss/ZmqInferenceServerDemo/"
-#license = "FIXME"
+# homepage = "https://github.com/husmen/ZmqInferenceServerDemo"
+# repository = "https://github.com/husmen/ZmqInferenceServerDemo"
+license = "MIT"
 readme = "README.rst"
 dynamic = ["dependencies", "requires-python"]
 
@@ -60,8 +59,11 @@ branch = true
 
 [tool.poetry.dependencies]
 python = "^3.11"
-datastreamservicelib = "^1.12"
+datastreamservicelib = "^1.14"
 click = "^8.1"
+httpx = "^0.28"
+pillow = "^11.3"
+numpy = "^2.3"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3"
